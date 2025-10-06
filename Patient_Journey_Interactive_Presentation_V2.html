@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Longevity V2 - Patient Journey Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .format-badge {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(116, 185, 255, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+            font-size: 1rem;
+            min-width: 120px;
+        }
+
+        .nav-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn.active {
+            background: #00b894;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 184, 148, 0.3);
+        }
+
+        .day-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .day-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .day-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .day-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .session-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .morning-card {
+            border-left: 5px solid #fdcb6e;
+        }
+
+        .afternoon-card {
+            border-left: 5px solid #74b9ff;
+        }
+
+        .session-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .session-time {
+            background: #e9ecef;
+            color: #495057;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #74b9ff, #0984e3);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-left: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00b894;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #00b894;
+        }
+
+        .service-item::before {
+            background: #fd79a8;
+            box-shadow: 0 0 0 3px #fd79a8;
+        }
+
+        .break-item::before {
+            background: #fdcb6e;
+            box-shadow: 0 0 0 3px #fdcb6e;
+        }
+
+        .timeline-time {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .timeline-duration {
+            background: #74b9ff;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .service-duration {
+            background: #fd79a8;
+        }
+
+        .break-duration {
+            background: #fdcb6e;
+            color: #2c3e50;
+        }
+
+        .timeline-description {
+            color: #636e72;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .timeline-description ul {
+            margin-top: 8px;
+            margin-left: 15px;
+        }
+
+        .timeline-description li {
+            margin-bottom: 3px;
+        }
+
+        .break-section {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .break-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .break-description {
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .summary-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        /* GRÁFICOS ESTÁTICOS */
+        .static-phases-chart,
+        .static-days-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .phase-bar,
+        .day-bar {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .phase-label,
+        .day-label {
+            min-width: 120px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .phase-progress,
+        .day-progress {
+            flex: 1;
+            height: 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .phase-progress-bar {
+            height: 100%;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: width 1s ease-in-out;
+        }
+
+        .day-progress-morning,
+        .day-progress-afternoon {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: width 1s ease-in-out;
+        }
+
+        .day-progress-morning {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .day-progress-afternoon {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            border-radius: 0 12px 12px 0;
+            margin-left: 2px;
+        }
+
+        .phase-1-1 { background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); }
+        .phase-1 { background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%); }
+        .phase-2 { background: linear-gradient(135deg, #00b894 0%, #00a085 100%); }
+        .phase-3 { background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%); }
+
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .phase-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #74b9ff;
+        }
+
+        .phase-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .phase-duration {
+            color: #636e72;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .phase-services {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #636e72;
+            line-height: 1.4;
+        }
+
+        .advantages-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .advantages-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .advantage-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .advantage-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .advantage-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .advantage-desc {
+            font-size: 0.85rem;
+            color: #636e72;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header .subtitle {
+                font-size: 1rem;
+            }
+
+            .navigation {
+                gap: 10px;
+            }
+
+            .nav-btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+
+            .day-title {
+                font-size: 1.5rem;
+            }
+
+            .session-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .timeline {
+                padding-left: 20px;
+            }
+
+            .timeline-item {
+                margin-left: 10px;
+                padding: 12px;
+            }
+
+            .timeline-item::before {
+                left: -25px;
+                width: 10px;
+                height: 10px;
+            }
+
+            .phase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>⏰ EXECUTIVE LONGEVITY V2</h1>
+            <p class="subtitle">Patient Journey Premium - Formato Mañana/Tarde</p>
+            <div class="format-badge">🕘 Sesiones Ejecutivas: 9:00-13:00 | 14:30-18:00</div>
+            <p><strong>📍 Passeig de Gràcia, Barcelona</strong> | <strong>📅 25 de septiembre de 2025</strong></p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">20</div>
+                    <div class="stat-label">Servicios Especializados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Días Intensivos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">32h</div>
+                    <div class="stat-label">Programa Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">€4.910</div>
+                    <div class="stat-label">Inversión Premium</div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="navigation">
+            <button class="nav-btn active" onclick="showDay('resumen')">📊 RESUMEN</button>
+            <button class="nav-btn" onclick="showDay('dia1')">🌅 DÍA 1</button>
+            <button class="nav-btn" onclick="showDay('dia2')">🧬 DÍA 2</button>
+            <button class="nav-btn" onclick="showDay('dia3')">🤖 DÍA 3</button>
+            <button class="nav-btn" onclick="showDay('dia4')">🎯 DÍA 4</button>
+        </nav>
+
+        <!-- RESUMEN SECTION -->
+        <div id="resumen" class="day-content active">
+            <div class="summary-section">
+                <h2 class="summary-title">📊 ANÁLISIS TEMPORAL POR SESIONES</h2>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Distribución por Fases</h3>
+                        <div class="static-phases-chart">
+                            <div class="phase-bar">
+                                <div class="phase-label">FASE 1.1</div>
+                                <div class="phase-progress">
+                                    <div class="phase-progress-bar phase-1-1" style="width: 45%;">2.7h</div>
+                                </div>
+                            </div>
+                            <div class="phase-bar">
+                                <div class="phase-label">FASE 1</div>
+                                <div class="phase-progress">
+                                    <div class="phase-progress-bar phase-1" style="width: 75%;">4.3h</div>
+                                </div>
+                            </div>
+                            <div class="phase-bar">
+                                <div class="phase-label">FASE 2</div>
+                                <div class="phase-progress">
+                                    <div class="phase-progress-bar phase-2" style="width: 85%;">5.0h</div>
+                                </div>
+                            </div>
+                            <div class="phase-bar">
+                                <div class="phase-label">FASE 3</div>
+                                <div class="phase-progress">
+                                    <div class="phase-progress-bar phase-3" style="width: 100%;">5.8h</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Distribución por Días</h3>
+                        <div class="static-days-chart">
+                            <div class="day-bar">
+                                <div class="day-label">Día 1</div>
+                                <div class="day-progress">
+                                    <div class="day-progress-morning" style="width: 35%;">2.7h Mañana</div>
+                                    <div class="day-progress-afternoon" style="width: 32%;">2.5h Tarde</div>
+                                </div>
+                            </div>
+                            <div class="day-bar">
+                                <div class="day-label">Día 2</div>
+                                <div class="day-progress">
+                                    <div class="day-progress-morning" style="width: 42%;">3.2h Mañana</div>
+                                    <div class="day-progress-afternoon" style="width: 38%;">3.0h Tarde</div>
+                                </div>
+                            </div>
+                            <div class="day-bar">
+                                <div class="day-label">Día 3</div>
+                                <div class="day-progress">
+                                    <div class="day-progress-morning" style="width: 46%;">3.5h Mañana</div>
+                                    <div class="day-progress-afternoon" style="width: 32%;">2.5h Tarde</div>
+                                </div>
+                            </div>
+                            <div class="day-bar">
+                                <div class="day-label">Día 4</div>
+                                <div class="day-progress">
+                                    <div class="day-progress-morning" style="width: 43%;">3.3h Mañana</div>
+                                    <div class="day-progress-afternoon" style="width: 43%;">3.3h Tarde</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase-grid">
+                    <div class="phase-card">
+                        <div class="phase-title">FASE 1.1 - SERVICIOS INICIALES</div>
+                        <div class="phase-duration">⏱️ 160 minutos (2h 40min) - Sesión única</div>
+                        <div class="phase-services">5 servicios integrados: SO-CHECK, Nutrición, CARDICHECK, Biorresonancia, INBODY. Formato circuito optimizado sin interrupciones.</div>
+                    </div>
+                    <div class="phase-card" style="border-left-color: #fd79a8;">
+                        <div class="phase-title">FASE 1 - DIAGNÓSTICO COMPLEMENTARIO</div>
+                        <div class="phase-duration">⏱️ 255 minutos (4h 15min)</div>
+                        <div class="phase-services">6 servicios: Genético, Microbiota, Psicológico, Sanguíneo, INDIBA, Hiperbárica. Distribuidos entre sesiones mañana/tarde.</div>
+                    </div>
+                    <div class="phase-card" style="border-left-color: #00b894;">
+                        <div class="phase-title">FASE 2 - ANÁLISIS INTELIGENTE</div>
+                        <div class="phase-duration">⏱️ 300 minutos (5h)</div>
+                        <div class="phase-services">4 servicios: Análisis AI, Consulta Médica intensiva, Informe personalizado, Fisio_masaje. Sesión médica multidisciplinar.</div>
+                    </div>
+                    <div class="phase-card" style="border-left-color: #fdcb6e;">
+                        <div class="phase-title">FASE 3 - TRATAMIENTOS TRANSFORMACIONALES</div>
+                        <div class="phase-duration">⏱️ 345 minutos (5h 45min)</div>
+                        <div class="phase-services">5 servicios: Nutrición seguimiento, Fitness ejecutivo, Coaching, Mindfulness, Medicina avanzada. Transformación personalizada.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="advantages-section">
+                <h3 class="advantages-title">🌟 VENTAJAS FORMATO V2 - MAÑANA/TARDE</h3>
+                <div class="advantages-grid">
+                    <div class="advantage-card">
+                        <div class="advantage-icon">📞</div>
+                        <div class="advantage-title">Compatibilidad Ejecutiva</div>
+                        <div class="advantage-desc">Descanso extendido 13:00-14:30h para llamadas internacionales y business continuity</div>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">🧠</div>
+                        <div class="advantage-title">Optimización Cognitiva</div>
+                        <div class="advantage-desc">Sesiones cortas intensivas (máximo 4h) con break mental significativo</div>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">⚡</div>
+                        <div class="advantage-title">Eficiencia Temporal</div>
+                        <div class="advantage-desc">32% menos tiempo total (32h vs 37.5h) manteniendo calidad premium</div>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">🍽️</div>
+                        <div class="advantage-title">Executive Lunch Club</div>
+                        <div class="advantage-desc">Networking premium con ambiente business-friendly durante descanso</div>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">🌍</div>
+                        <div class="advantage-title">Flexibilidad Internacional</div>
+                        <div class="advantage-desc">Compatible con husos horarios y responsabilidades empresariales globales</div>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">⚖️</div>
+                        <div class="advantage-title">Work-Life Integration</div>
+                        <div class="advantage-desc">Balance natural entre transformación personal y continuidad empresarial</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DÍA 1 -->
+        <div id="dia1" class="day-content">
+            <div class="day-header">
+                <div class="day-title">🌅 DÍA 1 - "DIAGNOSTIC FOUNDATIONS"</div>
+                <div class="day-subtitle">FASE 1.1 completa (mañana) + FASE 1 inicio (tarde)</div>
+            </div>
+
+            <div class="session-grid">
+                <!-- SESIÓN MAÑANA -->
+                <div class="session-card morning-card">
+                    <div class="session-title">
+                        🌅 SESIÓN MAÑANA
+                        <span class="session-time">9:00h - 13:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕘 9:00h <span class="timeline-duration break-duration">20 min</span>
+                            </div>
+                            <div class="timeline-title">WELCOME & ARRIVAL EXPERIENCE</div>
+                            <div class="timeline-description">
+                                Recepción VIP, tour instalaciones premium, check-in médico, briefing personalizado
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 9:20h <span class="timeline-duration service-duration">160 min</span>
+                            </div>
+                            <div class="timeline-title">FASE 1.1: EVALUACIONES CORE (SESIÓN ÚNICA)</div>
+                            <div class="timeline-description">
+                                <strong>Circuito Evaluaciones (25 min):</strong> INBODY + CARDICHECK + SO-CHECK<br>
+                                <strong>Biorresonancia ESBIA:</strong> 45 min<br>
+                                <strong>Consulta Nutrición Integrada:</strong> 90 min
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🍽️ 12:15h <span class="timeline-duration break-duration">45 min</span>
+                            </div>
+                            <div class="timeline-title">POWER TRANSITION</div>
+                            <div class="timeline-description">
+                                Healthy power snacks, briefing resultados FASE 1.1, preparación FASE 1
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SESIÓN TARDE -->
+                <div class="session-card afternoon-card">
+                    <div class="session-title">
+                        🌆 SESIÓN TARDE
+                        <span class="session-time">14:30h - 18:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕐 14:30h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">AFTERNOON ENERGIZER</div>
+                            <div class="timeline-description">
+                                Re-energizer drink personalizado, agenda sesión tarde
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 14:45h <span class="timeline-duration service-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">Test Genético + Análisis Microbiota</div>
+                            <div class="timeline-description">
+                                Proceso integrado: muestras simultáneas, consulta genética, kit microbiota NGS
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 15:15h <span class="timeline-duration service-duration">90 min</span>
+                            </div>
+                            <div class="timeline-title">Evaluación Psicológica Ejecutiva</div>
+                            <div class="timeline-description">
+                                Assessment digital interactivo, análisis tiempo real, optimización performance ejecutivo
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🌿 16:45h <span class="timeline-duration break-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">WELLNESS TRANSITION</div>
+                            <div class="timeline-description">
+                                Brain food snacks, micro-recovery, mindfulness preparation
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                📋 17:15h <span class="timeline-duration break-duration">45 min</span>
+                            </div>
+                            <div class="timeline-title">PLANNING & BRIEFING</div>
+                            <div class="timeline-description">
+                                Review resultados día 1, briefing día 2, Q&A session, materials informativos
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="break-section">
+                <div class="break-title">🍽️ EXECUTIVE LUNCH BREAK (13:00h - 14:30h)</div>
+                <div class="break-description">
+                    Descanso extendido ejecutivo • Networking premium • Business continuity • Llamadas internacionales • Menu funcional personalizado
+                </div>
+            </div>
+        </div>
+
+        <!-- DÍA 2 -->
+        <div id="dia2" class="day-content">
+            <div class="day-header">
+                <div class="day-title">🧬 DÍA 2 - "ADVANCED DIAGNOSTICS & INTELLIGENCE"</div>
+                <div class="day-subtitle">FASE 1 completar (mañana) + FASE 2 inicio (tarde)</div>
+            </div>
+
+            <div class="session-grid">
+                <!-- SESIÓN MAÑANA -->
+                <div class="session-card morning-card">
+                    <div class="session-title">
+                        🌅 SESIÓN MAÑANA
+                        <span class="session-time">9:00h - 13:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕘 9:00h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">MORNING ACTIVATION</div>
+                            <div class="timeline-description">
+                                Energy breakfast adaptado, review agenda personalizada
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 9:15h <span class="timeline-duration service-duration">60 min</span>
+                            </div>
+                            <div class="timeline-title">COMPLETAR FASE 1: Procedimientos Médicos</div>
+                            <div class="timeline-description">
+                                <strong>Análisis Sanguíneo:</strong> 15 min<br>
+                                <strong>Sleep Assessment:</strong> 15 min<br>
+                                <strong>Radiofrecuencia INDIBA:</strong> 30 min
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 10:15h <span class="timeline-duration service-duration">90 min</span>
+                            </div>
+                            <div class="timeline-title">Medicina Hiperbárica HBOT</div>
+                            <div class="timeline-description">
+                                Cámara premium con entertainment, acompañamiento médico especializado
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🌿 11:45h <span class="timeline-duration break-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">MID-MORNING WELLNESS</div>
+                            <div class="timeline-description">
+                                Recovery drinks oxigenados, gentle movement, brain boost preparación AI
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🤖 12:15h <span class="timeline-duration service-duration">45 min</span>
+                            </div>
+                            <div class="timeline-title">INICIO FASE 2: Análisis AI Data Integration</div>
+                            <div class="timeline-description">
+                                Integración completa datos, dashboard personalizado, visualizaciones avanzadas
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SESIÓN TARDE -->
+                <div class="session-card afternoon-card">
+                    <div class="session-title">
+                        🌆 SESIÓN TARDE
+                        <span class="session-time">14:30h - 18:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕐 14:30h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">COGNITIVE PREPARATION</div>
+                            <div class="timeline-description">
+                                Brain optimization drink, cognitive warm-up, review dashboard
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🏥 14:45h <span class="timeline-duration service-duration">180 min</span>
+                            </div>
+                            <div class="timeline-title">EXECUTIVE HEALTH BRIEFING INTENSIVO</div>
+                            <div class="timeline-description">
+                                <strong>Análisis Resultados:</strong> 60 min<br>
+                                <strong>Break Intermedio:</strong> 15 min<br>
+                                <strong>Consulta Médica:</strong> 90 min<br>
+                                <strong>Q&A Personalizada:</strong> 30 min
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="break-section">
+                <div class="break-title">🍽️ EXECUTIVE LUNCH BREAK (13:00h - 14:30h)</div>
+                <div class="break-description">
+                    Business continuity • Executive lunch club • Networking especializado • Menu anti-inflamatorio
+                </div>
+            </div>
+        </div>
+
+        <!-- DÍA 3 -->
+        <div id="dia3" class="day-content">
+            <div class="day-header">
+                <div class="day-title">🤖 DÍA 3 - "MEDICAL INTELLIGENCE & TRANSFORMATION"</div>
+                <div class="day-subtitle">FASE 2 completar (mañana) + FASE 3 inicio (tarde)</div>
+            </div>
+
+            <div class="session-grid">
+                <!-- SESIÓN MAÑANA -->
+                <div class="session-card morning-card">
+                    <div class="session-title">
+                        🌅 SESIÓN MAÑANA
+                        <span class="session-time">9:00h - 13:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕘 9:00h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">TRANSFORMATION PREPARATION</div>
+                            <div class="timeline-description">
+                                Energizing breakfast personalizado, mental preparation día transformacional
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                📋 9:15h <span class="timeline-duration service-duration">90 min</span>
+                            </div>
+                            <div class="timeline-title">COMPLETAR FASE 2: Informe + Fisio_masaje</div>
+                            <div class="timeline-description">
+                                <strong>Informe Personalizado:</strong> 30 min (documento ejecutivo 15-20 páginas)<br>
+                                <strong>Fisio_masaje:</strong> 60 min (recovery post-análisis intensivos)
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🌿 10:45h <span class="timeline-duration break-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">WELLNESS INTEGRATION</div>
+                            <div class="timeline-description">
+                                Recovery drinks post-masaje, gentle stretching, mental transition
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🎯 11:15h <span class="timeline-duration service-duration">75 min</span>
+                            </div>
+                            <div class="timeline-title">INICIO FASE 3: Nutrición + Fitness</div>
+                            <div class="timeline-description">
+                                <strong>Nutrición Seguimiento:</strong> 30 min (ajustes basados resultados)<br>
+                                <strong>Fitness Ejecutivo:</strong> 45 min (tecnología avanzada personalizada)
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🏃‍♂️ 12:30h <span class="timeline-duration break-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">ACTIVE RECOVERY</div>
+                            <div class="timeline-description">
+                                Recovery drinks isotónicos, shower premium, cambio outfit wellness
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SESIÓN TARDE -->
+                <div class="session-card afternoon-card">
+                    <div class="session-title">
+                        🌆 SESIÓN TARDE
+                        <span class="session-time">14:30h - 18:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕐 14:30h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">MINDFUL PREPARATION</div>
+                            <div class="timeline-description">
+                                Mindful energy drink, breathing preparation, mental centering
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🧘 14:45h <span class="timeline-duration service-duration">90 min</span>
+                            </div>
+                            <div class="timeline-title">Coaching Ejecutivo Integrado</div>
+                            <div class="timeline-description">
+                                Performance coaching, stress management, energy management, biofeedback technology
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🌿 16:15h <span class="timeline-duration break-duration">30 min</span>
+                            </div>
+                            <div class="timeline-title">MINDFUL TRANSITION</div>
+                            <div class="timeline-description">
+                                Mindful snacks conscientes, integration moment, mental preparation
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🔬 16:45h <span class="timeline-duration service-duration">75 min</span>
+                            </div>
+                            <div class="timeline-title">Trabajos Relajación & Mindfulness</div>
+                            <div class="timeline-description">
+                                Stress reduction profundo, meditación, breathwork, HRV training, ambiente optimizado
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="break-section">
+                <div class="break-title">🍽️ EXECUTIVE LUNCH BREAK (13:00h - 14:30h)</div>
+                <div class="break-description">
+                    Lunch terapéutico personalizado • Reflexión personal • Business calls • Networking ejecutivo
+                </div>
+            </div>
+        </div>
+
+        <!-- DÍA 4 -->
+        <div id="dia4" class="day-content">
+            <div class="day-header">
+                <div class="day-title">🎯 DÍA 4 - "TRANSFORMATION COMPLETION & INTEGRATION"</div>
+                <div class="day-subtitle">FASE 3 completar (mañana) + cierre programa (tarde)</div>
+            </div>
+
+            <div class="session-grid">
+                <!-- SESIÓN MAÑANA -->
+                <div class="session-card morning-card">
+                    <div class="session-title">
+                        🌅 SESIÓN MAÑANA
+                        <span class="session-time">9:00h - 13:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕘 9:00h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">FINAL TRANSFORMATION ACTIVATION</div>
+                            <div class="timeline-description">
+                                Peak performance breakfast, energy activation ritual personalizado
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                ⚕️ 9:15h <span class="timeline-duration service-duration">120 min</span>
+                            </div>
+                            <div class="timeline-title">MEDICINA AVANZADA INTENSIVA</div>
+                            <div class="timeline-description">
+                                <strong>Consulta:</strong> 30 min (evaluación tratamientos óptimos)<br>
+                                <strong>Tratamientos:</strong> 90 min (hormonal optimization, terapias regenerativas)
+                            </div>
+                        </div>
+
+                        <div class="timeline-item break-item">
+                            <div class="timeline-time">
+                                🌿 11:15h <span class="timeline-duration break-duration">45 min</span>
+                            </div>
+                            <div class="timeline-title">INTEGRATION & RECOVERY</div>
+                            <div class="timeline-description">
+                                Recovery protocol post-tratamientos, monitoring efectos, preparation review
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                📋 12:00h <span class="timeline-duration break-duration">60 min</span>
+                            </div>
+                            <div class="timeline-title">COMPREHENSIVE REVIEW PREPARATION</div>
+                            <div class="timeline-description">
+                                Compilation resultados programa, preparation materials, team coordination
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SESIÓN TARDE -->
+                <div class="session-card afternoon-card">
+                    <div class="session-title">
+                        🌆 SESIÓN TARDE
+                        <span class="session-time">14:30h - 18:00h</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">
+                                🕐 14:30h <span class="timeline-duration break-duration">15 min</span>
+                            </div>
+                            <div class="timeline-title">CELEBRATION PREPARATION</div>
+                            <div class="timeline-description">
+                                Celebration energy drink, gratitude preparation, mental preparation cierre
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🎉 14:45h <span class="timeline-duration service-duration">120 min</span>
+                            </div>
+                            <div class="timeline-title">COMPREHENSIVE REVIEW SESSION</div>
+                            <div class="timeline-description">
+                                <strong>Results Review:</strong> 45 min (presentación multidisciplinar)<br>
+                                <strong>Roadmap Implementation:</strong> 45 min (plan 6 meses detallado)<br>
+                                <strong>Q&A Final:</strong> 30 min (resolución dudas completas)
+                            </div>
+                        </div>
+
+                        <div class="timeline-item service-item">
+                            <div class="timeline-time">
+                                🎁 16:45h <span class="timeline-duration service-duration">75 min</span>
+                            </div>
+                            <div class="timeline-title">EXECUTIVE PACKAGE DELIVERY & FAREWELL</div>
+                            <div class="timeline-description">
+                                <strong>Kit Delivery:</strong> 45 min (supplements, devices, materials, digital access)<br>
+                                <strong>Personal Farewell:</strong> 30 min (ceremony, network invitation, transportation)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="break-section">
+                <div class="break-title">🍽️ CELEBRATION LUNCH BREAK (13:00h - 14:30h)</div>
+                <div class="break-description">
+                    Celebration lunch premium • Success acknowledgment • Final networking • Gratitude practice
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        function showDay(dayId) {
+            // Hide all day contents
+            const dayContents = document.querySelectorAll('.day-content');
+            dayContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected day content
+            document.getElementById(dayId).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Initialize static charts animation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate static phase bars
+            setTimeout(() => {
+                const phaseBars = document.querySelectorAll('.phase-progress-bar');
+                phaseBars.forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+
+                const dayMorningBars = document.querySelectorAll('.day-progress-morning');
+                dayMorningBars.forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+
+                const dayAfternoonBars = document.querySelectorAll('.day-progress-afternoon');
+                dayAfternoonBars.forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
